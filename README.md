@@ -1,8 +1,8 @@
-# Avoid the Traffic
+# SplitStream
 
 A 3-lane endless highway dodging game built with vanilla HTML5 Canvas, CSS, and JavaScript.
 
-**Live Demo:** [https://<your-username>.github.io/<your-repo-name>/](https://<your-username>.github.io/<your-repo-name>/) *(replace with your GitHub Pages URL)*
+**Live Demo:** [https://aashish1206.github.io/SplitStream/](https://aashish1206.github.io/SplitStream/)
 
 ## Features
 
@@ -15,11 +15,11 @@ A 3-lane endless highway dodging game built with vanilla HTML5 Canvas, CSS, and 
 
 ## Controls
 
-| Action | Desktop | Mobile |
-| --- | --- | --- |
-| Move Left | `ArrowLeft` | Swipe left on canvas |
-| Move Right | `ArrowRight` | Swipe right on canvas |
-| Pause / Resume | `Space` or **Pause** button | **Pause** button |
+| Action         | Desktop      | Mobile           |
+| :---           | :---         | :---             |
+| Move Left      | `ArrowLeft`  | Swipe left       |
+| Move Right     | `ArrowRight` | Swipe right      |
+| Pause / Resume | `Space`      | **Pause** button |
 
 ## Project Structure
 
@@ -35,6 +35,7 @@ A 3-lane endless highway dodging game built with vanilla HTML5 Canvas, CSS, and 
 │   └── main.js         # DOM bindings, color/stripe selection, audio, and input events
 ├── .gitignore
 └── README.md
+
 ```
 
 ## Running Locally
