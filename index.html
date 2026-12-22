@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Avoid the Traffic</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Title Screen -->
+  <div id="titleScreen">
+    <h1>Avoid the Traffic 🚗💨</h1>
+    <input type="text" id="playerNameInput" placeholder="Enter your name" />
+    <br />
+    <button id="startGameBtn" type="button">Play</button>
+    <div id="leaderboard">
+      <h3>Leaderboard</h3>
+      <ul id="leaderboardList"></ul>
+    </div>
+  </div>
+
+  <!-- Color Selection Screen -->
+  <div id="colorSelectScreen">
+    <h2>Choose Your Car Color</h2>
+    <div id="colorOptions"></div>
+    <h3 class="stripe-heading">Pin-Stripe Color</h3>
+    <div id="stripeOptions">
+      <label><input type="radio" name="stripe" value="#f8fafc" checked /> White</label>
+      <label><input type="radio" name="stripe" value="#0a0a0a" /> Black</label>
+    </div>
+    <button id="beginGameBtn" type="button" disabled>Start Game</button>
+  </div>
+
+  <!-- Pause Menu -->
+  <div id="pauseMenu">
+    <div>Game Paused</div>
+    <div id="pauseScore">Score: 0</div>
+    <div id="pauseSpeed">Speed: 0</div>
+    <button id="resumeBtn" type="button">Resume</button>
+  </div>
+
+  <!-- Game Canvas -->
+  <div id="gameStage">
+    <canvas id="gameCanvas" width="400" height="720"></canvas>
+  </div>
+  <button id="pauseBtn" type="button">Pause</button>
+
+  <!-- Game Over Popup -->
+  <div id="gameOverOverlay">
+    <h2>Game Over</h2>
+    <div class="go-stats">
+      <div>Score: <span id="finalScore">0</span></div>
+      <div>High Score: <span id="finalHighScore">0</span></div>
+    </div>
+    <button id="tryAgainBtn" type="button">Try Again</button>
+  </div>
+
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

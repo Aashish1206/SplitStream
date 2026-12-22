@@ -1,0 +1,249 @@
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  height: 100dvh;
+  background: #111;
+  flex-direction: column;
+  user-select: none;
+  font-family: Arial, sans-serif;
+  color: white;
+}
+
+#gameStage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+#gameStage.active {
+  display: flex;
+}
+
+canvas {
+  background: #333;
+  touch-action: none;
+  border: 4px solid #fff;
+  display: block;
+  height: 100dvh;
+  width: auto;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+
+#pauseBtn {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background-color: rgba(17, 17, 17, 0.85);
+  backdrop-filter: blur(6px);
+  color: white;
+  border-radius: 10px;
+  z-index: 35;
+  display: none;
+}
+
+#resumeBtn, #startGameBtn, #beginGameBtn {
+  margin: 10px;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  background-color: #222;
+  color: white;
+  border-radius: 5px;
+}
+
+#pauseMenu, #titleScreen, #colorSelectScreen {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.92);
+  color: white;
+  padding: 20px 40px;
+  border-radius: 10px;
+  text-align: center;
+  z-index: 40;
+  max-height: 90dvh;
+  overflow-y: auto;
+  width: 85%;
+  max-width: 400px;
+  box-sizing: border-box;
+}
+
+#pauseMenu { display: none; }
+#titleScreen { display: block; }
+#colorSelectScreen { display: none; }
+
+#leaderboard {
+  margin-top: 15px;
+  font-size: 16px;
+  text-align: left;
+}
+
+#leaderboard li {
+  position: relative;
+  padding: 5px 30px 5px 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.deleteBtn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: red;
+  font-size: 16px;
+  display: none;
+}
+
+#leaderboard li:hover .deleteBtn {
+  display: inline;
+}
+
+/* === Game Over Popup === */
+#gameOverOverlay {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  background: #262626;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  color: white;
+  padding: 30px 40px;
+  border-radius: 20px;
+  text-align: center;
+  z-index: 50;
+  width: 80%;
+  max-width: 320px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+  display: none;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#gameOverOverlay.active {
+  display: block;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+#gameOverOverlay h2 {
+  margin-top: 0;
+  color: #ef4444;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.go-stats {
+  font-size: 16px;
+  margin: 15px 0 25px 0;
+  color: #a3a3a3;
+  line-height: 1.5;
+}
+
+.go-stats span {
+  color: #fff;
+  font-weight: bold;
+}
+
+#tryAgainBtn {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: #000000;
+  color: #ffffff;
+  border-radius: 12px;
+  transition: background 0.2s, transform 0.1s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+#tryAgainBtn:hover {
+  background-color: #171717;
+  transform: scale(1.02);
+}
+
+/* === Color Selection === */
+#colorOptions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.colorChoice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 80px;
+  cursor: pointer;
+}
+
+.colorBox {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  border: 3px solid white;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.colorChoice:hover .colorBox {
+  transform: scale(1.15);
+  border-color: yellow;
+  box-shadow: 0 0 10px yellow;
+}
+
+.colorChoice.selected .colorBox {
+  border-color: white;
+  transform: scale(1.2);
+  box-shadow: 0 0 15px white;
+}
+
+.colorLabel {
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+.stripe-heading {
+  margin-top: 15px;
+  font-size: 16px;
+}
+
+#stripeOptions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+#stripeOptions label {
+  cursor: pointer;
+}
+
+#beginGameBtn:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+}
