@@ -9,6 +9,7 @@ A browser-based 3D endless highway dodging game built with Three.js, modular van
 - **6-Speed Drivetrain & Physics:** Gear ratios up to ~250 km/h, RPM-coupled engine feedback, upshift/downshift transitions, and speed-reactive camera heave, lag, and FOV.
 - **Drifting vs. ABS Braking:** Progressive rear-wheel handbrake drift with tire smoke and skid marks; ABS footbraking stops without locking wheels or spawning smoke.
 - **Traffic & Scoring:** Procedural traffic and buses, guardrail scrapes, high-speed crash physics with audio, and +500 near-miss streaks.
+- **Per-Vehicle Speed, Physics & Audio:** Each garage car has distinct tuning profiles (top-speed ceiling, acceleration/weight feel, drift/grip response, and RPM-coupled synth/audio character) rather than a single shared preset.
 - **Garage & GLB Vehicles:** Loads GLB models from assets/cars/ (armor, elva, fenyr, ghini, italia, jeep, kamaro, mobil, police, rally, van) with synced wheel spin and taillights.
 - **HUD & Audio:** Translucent glass tachometer (RPM, gear, speed) and Web Audio API engine synth plus crash_heavy.mp3.mp3.
 
