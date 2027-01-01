@@ -1,0 +1,4 @@
+assets/open world/
+*.glb
+!assets/cars/
+!assets/cars/*.glb

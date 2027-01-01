@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>SplitStream 3D</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1220'/%3E%3Cpath d='M9 26L14 6h4l5 20h-4l-3-13-3 13z' fill='%23e01836'/%3E%3Crect x='15' y='6' width='2' height='20' fill='%23f2f5f9' opacity='.7'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-state="title">
+  <div id="canvas-container" aria-label="SplitStream 3D highway viewport"></div>
+
+  <!-- Zero-cost masked peripheral motion blur ring (disabled on LOW preset) -->
+  <div id="speed-blur-ring" aria-hidden="true"></div>
+
+  <!-- Zero-cost radial edge vignette deepening subtly at 180-250 km/h -->
+  <div id="speed-vignette" aria-hidden="true"></div>
+
+  <!-- Lightweight peripheral high-speed wind streaks (zero center clutter) -->
+  <canvas id="speed-lines" aria-hidden="true"></canvas>
+
+  <!-- Brief crimson impact flash on collision -->
+  <div id="impact-flash" aria-hidden="true"></div>
+
+  <!-- Whisper-quiet active HUD -->
+  <div id="hud" aria-live="off">
+    <div class="hud-row">
+      <div class="hud-left-cluster">
+        <div id="hud-top-left" class="hud-readout hud-fps">
+          <span class="hud-label">FPS</span>
+          <span id="fps-value" class="hud-value">--</span>
+        </div>
+        <div id="hud-score-block" class="hud-score-block">
+          <span id="hud-score" class="hud-score-num">0</span>
+          <span id="hud-streak" class="hud-streak" hidden>&times;2</span>
+        </div>
+      </div>
+
+      <div class="hud-top-right-group">
+        <div id="hud-best-block" class="hud-readout hud-best-block">
+          <span class="hud-label">BEST</span>
+          <span id="hud-best" class="hud-value">0</span>
+        </div>
+        <button
+          id="btn-mute"
+          class="hud-icon-btn hud-mute-btn"
+          type="button"
+          aria-label="Toggle sound"
+          aria-pressed="false"
+          title="Mute / Unmute (M)"
+        >
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button
+          id="btn-pause"
+          class="hud-icon-btn hud-pause-btn"
+          type="button"
+          aria-label="Pause game"
+          title="Pause (P / Esc)"
+        >
+          <span class="pause-bars" aria-hidden="true"><i></i><i></i></span>
+        </button>
+        <div id="hud-top-right" class="hud-title">
+          <span class="hud-brand">SPLITSTREAM</span>
+          <span class="hud-version">3D</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="hud-tick" class="hud-tick" aria-hidden="true"></div>
+
+    <!-- Toggleable F3 Developer Telemetry Overlay (hidden by default) -->
+    <pre id="debug-telemetry" class="debug-telemetry" hidden aria-label="Developer telemetry"></pre>
+
+    <div id="hud-bottom" class="hud-bottom">
+      <div id="hud-cluster" class="hud-cluster" aria-label="Telemetry cluster">
+        <canvas id="tachometer-canvas" class="tachometer-canvas" width="206" height="206"></canvas>
+      </div>
+
+      <div class="hud-pedals" data-no-steer>
+        <button
+          id="btn-brake"
+          class="pedal-btn pedal-brake"
+          type="button"
+          data-no-steer
+          aria-label="Brake"
+        >BRAKE</button>
+        <button
+          id="btn-gas"
+          class="pedal-btn pedal-gas"
+          type="button"
+          data-no-steer
+          aria-label="Accelerate"
+        >GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GTA × iOS Translucent Glass Main Menu / Garage Overlay -->
+  <div id="overlay-title" class="overlay overlay-title" role="dialog" aria-label="SplitStream 3D garage menu">
+    <div class="garage-panel">
+      <div class="garage-header">
+        <div class="brand-lockup">
+          <span class="brand-main">SPLITSTREAM</span>
+          <span class="brand-sub">3D</span>
+        </div>
+        <div class="garage-best">
+          <span class="meta-label">BEST</span>
+          <span id="title-best-value" class="title-best-value">0</span>
+        </div>
+      </div>
+
+      <div class="garage-field">
+        <label for="input-player-name" class="meta-label">DRIVER</label>
+        <input
+          id="input-player-name"
+          class="name-input"
+          type="text"
+          maxlength="16"
+          placeholder="DRIVER"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div class="garage-section">
+        <div class="setting-split">
+          <span class="meta-label">VEHICLE</span>
+          <span id="title-car-name" class="garage-car-label">ITALIA</span>
+        </div>
+        <div class="car-stepper">
+          <button id="btn-car-prev" class="arrow-btn" type="button" aria-label="Previous car">&lsaquo;</button>
+          <div id="title-car-pills" class="car-pills" role="group" aria-label="Select vehicle"></div>
+          <button id="btn-car-next" class="arrow-btn" type="button" aria-label="Next car">&rsaquo;</button>
+        </div>
+      </div>
+
+      <div class="garage-section">
+        <div class="setting-split">
+          <span class="meta-label">PAINT</span>
+          <span id="title-paint-note" class="paint-note"></span>
+        </div>
+        <div id="title-color-swatches" class="color-swatches" role="group" aria-label="Select paint color"></div>
+      </div>
+
+      <button id="btn-play" class="btn-primary" type="button">START</button>
+
+      <div class="inline-row" role="group" aria-label="Graphics quality">
+        <span class="meta-label">QUALITY</span>
+        <div class="seg-group">
+          <button type="button" class="seg-btn tier-btn" data-tier="low">LOW</button>
+          <button type="button" class="seg-btn tier-btn" data-tier="medium">MED</button>
+          <button type="button" class="seg-btn tier-btn" data-tier="high">HIGH</button>
+        </div>
+      </div>
+
+      <p class="panel-hint">WASD / ARROWS &middot; SPACE &middot; C CAM &middot; T TIME</p>
+    </div>
+  </div>
+
+  <!-- GTA × iOS Fluid Glass Pause Sheet -->
+  <div id="overlay-paused" class="overlay overlay-paused" role="dialog" aria-label="Game paused">
+    <div class="glass-sheet" data-active-tab="drive">
+      <div class="sheet-header">
+        <span class="sheet-heading">PAUSED</span>
+        <button id="btn-resume-top" class="ghost-link" type="button">ESC</button>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Pause sections">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="drive">DRIVE</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="system">SYSTEM</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="stats">STATS</button>
+        <span id="tab-indicator" class="tab-indicator" aria-hidden="true"></span>
+      </div>
+
+      <div class="tab-panels">
+        <!-- DRIVE TAB -->
+        <div class="tab-pane is-active" data-pane="drive" role="tabpanel">
+          <div class="setting-row">
+            <span class="meta-label">VEHICLE</span>
+            <div class="pause-car-stepper">
+              <button id="btn-pause-car-prev" class="arrow-btn arrow-btn-sm" type="button" aria-label="Previous car">&lsaquo;</button>
+              <span id="pause-car-name" class="garage-car-label">ITALIA</span>
+              <button id="btn-pause-car-next" class="arrow-btn arrow-btn-sm" type="button" aria-label="Next car">&rsaquo;</button>
+            </div>
+          </div>
+
+          <div class="setting-row setting-row-stack">
+            <div class="setting-split">
+              <span class="meta-label">PAINT</span>
+              <span id="pause-paint-note" class="paint-note"></span>
+            </div>
+            <div id="pause-color-swatches" class="color-swatches" role="group" aria-label="Select paint color"></div>
+          </div>
+
+          <div class="setting-row">
+            <span class="meta-label">CAMERA</span>
+            <div class="seg-group">
+              <button type="button" class="seg-btn cam-btn" data-cam="chase">CHASE</button>
+              <button type="button" class="seg-btn cam-btn" data-cam="low">LOW</button>
+              <button type="button" class="seg-btn cam-btn" data-cam="hood">HOOD</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="meta-label">TIME</span>
+            <div class="seg-group">
+              <button type="button" class="seg-btn tod-btn" data-tod="auto">AUTO</button>
+              <button type="button" class="seg-btn tod-btn" data-tod="day">DAY</button>
+              <button type="button" class="seg-btn tod-btn" data-tod="dusk">DUSK</button>
+              <button type="button" class="seg-btn tod-btn" data-tod="night">NIGHT</button>
+            </div>
+          </div>
+
+          <div class="sheet-actions">
+            <button id="btn-resume" class="btn-primary" type="button">RESUME</button>
+            <button id="btn-pause-restart" class="btn-secondary" type="button">RESTART</button>
+          </div>
+        </div>
+
+        <!-- SYSTEM TAB -->
+        <div class="tab-pane" data-pane="system" role="tabpanel">
+          <div class="setting-row">
+            <span class="meta-label">GRAPHICS</span>
+            <div class="seg-group">
+              <button type="button" class="seg-btn tier-btn" data-tier="low">LOW</button>
+              <button type="button" class="seg-btn tier-btn" data-tier="medium">MED</button>
+              <button type="button" class="seg-btn tier-btn" data-tier="high">HIGH</button>
+            </div>
+          </div>
+
+          <div class="setting-row setting-row-stack">
+            <div class="setting-split">
+              <span class="meta-label">VOLUME</span>
+              <span id="volume-readout" class="ledger-value-sm">78%</span>
+            </div>
+            <div class="volume-control">
+              <input id="volume-slider" type="range" min="0" max="100" step="1" value="78" aria-label="Master volume" />
+              <button id="btn-pause-mute" type="button" class="seg-btn">MUTE</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="meta-label">HITBOXES</span>
+            <button id="btn-debug-hitboxes" type="button" class="toggle-chip" aria-pressed="false">OFF</button>
+          </div>
+        </div>
+
+        <!-- STATS TAB -->
+        <div class="tab-pane" data-pane="stats" role="tabpanel">
+          <div class="ledger">
+            <div class="ledger-row">
+              <span class="meta-label">DRIVER</span>
+              <span id="ps-driver" class="ledger-value">DRIVER</span>
+            </div>
+            <div class="ledger-row">
+              <span class="meta-label">DISTANCE</span>
+              <span id="ps-distance" class="ledger-value">0m</span>
+            </div>
+            <div class="ledger-row">
+              <span class="meta-label">SPEED</span>
+              <span id="ps-speed" class="ledger-value">0 KM/H</span>
+            </div>
+            <div class="ledger-row">
+              <span class="meta-label">STREAK</span>
+              <span id="ps-streak" class="ledger-value">&times;0</span>
+            </div>
+            <div class="ledger-row">
+              <span class="meta-label">BEST</span>
+              <span id="ps-best" class="ledger-value">0</span>
+            </div>
+          </div>
+
+          <div class="key-ref">
+            <span>WASD / ARROWS</span><span>DRIVE</span>
+            <span>E / Q</span><span>SHIFT UP / DOWN</span>
+            <span>SPACE</span><span>HANDBRAKE</span>
+            <span>MOUSE DRAG / WHEEL</span><span>ORBIT / ZOOM</span>
+            <span>C / F / T</span><span>CAM / LOCK / TIME</span>
+            <span>M / F3</span><span>SOUND / TELEMETRY</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="overlay-gameover" class="overlay overlay-gameover" role="dialog" aria-label="Game over">
+    <div class="glass-sheet sheet-gameover">
+      <div class="sheet-header">
+        <span class="sheet-heading sheet-heading-crimson">CRASHED</span>
+        <span id="new-best-badge" class="new-best-tag" hidden>NEW BEST</span>
+      </div>
+
+      <div class="ledger">
+        <div class="ledger-primary">
+          <span class="meta-label">SCORE</span>
+          <span id="go-score" class="ledger-score">0</span>
+        </div>
+        <div class="ledger-row">
+          <span class="meta-label">BEST</span>
+          <span id="go-best" class="ledger-value">0</span>
+        </div>
+        <div class="ledger-row">
+          <span class="meta-label">DISTANCE</span>
+          <span id="go-distance" class="ledger-value">0m</span>
+        </div>
+        <div class="ledger-row">
+          <span class="meta-label">NEAR MISS</span>
+          <span id="go-near" class="ledger-value">0</span>
+        </div>
+        <div class="ledger-row">
+          <span class="meta-label">PASSED</span>
+          <span id="go-passed" class="ledger-value">0</span>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button id="btn-restart" class="btn-primary" type="button">RESTART</button>
+        <button id="btn-title" class="btn-secondary" type="button">TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="context-lost-notice" class="context-lost-notice" hidden role="alert">
+    WebGL context lost &mdash; waiting to restore...
+  </div>
+
+  <div id="loading-overlay" role="status" aria-label="Loading 3D scene">
+    <div class="loading-inner">
+      <div class="loading-bar" aria-hidden="true"></div>
+      <div class="loading-text">LOADING</div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
